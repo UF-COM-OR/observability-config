@@ -1,0 +1,38 @@
+# env file sample
+
+# -------------------------
+# Prometheus Configuration
+# -------------------------
+
+# Port on which Prometheus will run
+PROMETHEUS_PORT=9090
+
+# Target host for Prometheus scrape (your application's host, port, typically HTTPS). Change this to your app's address, e.g., com-or.rc.ufl.edu
+PROMETHEUS_TARGET_URL=host.docker.internal:3042
+
+# Directories for Prometheus data persistence. Specify the host directory to persist Prometheus data
+PROMETHEUS_DATA=./mnt/prometheus_data
+
+PROMETHEUS_CONFIG_PATH=./prometheus/prometheus.yml
+
+# Default Prometheus URL for containerized setup accessible to grafana, can change it to Public-facing Prometheus URL (DNS or IP)
+PROMETHEUS_URL=http://host.docker.internal:9090
+
+# -------------------------
+# Grafana Configuration
+# -------------------------
+
+# Port on which Grafana will run
+GRAFANA_PORT=3000
+
+# Directories for Grafana data persistence. Specify the host directory to persist Grafana data (dashboards, users, etc.)
+GRAFANA_DATA=./mnt/grafana_data
+
+GRAFANA_CONFIG_PATH=./grafana/grafana.ini
+
+# Grafana Admin Credentials for UI login
+GRAFANA_ADMIN_USER=admin
+GRAFANA_ADMIN_PASSWORD=admin
+
+# Prometheus Provisioning for Grafana
+GRAFANA_PROVISIONING_PATH=./grafana/provisioning

@@ -1,0 +1,11 @@
+apiVersion: 1
+contactPoints:
+    - orgId: 1
+      name: UF-COM-alert-email-groups
+      receivers:
+        - uid: eetnp8ag7kf0gd
+          type: email
+          settings:
+            addresses: koshyreshma@ufl.edu;aditya.subramani@ufl.edu
+            singleEmail: false
+          disableResolveMessage: false

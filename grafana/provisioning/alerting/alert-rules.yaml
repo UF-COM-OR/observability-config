@@ -1,0 +1,139 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: snap-report_gen-alerts
+      folder: snap-report-gen-dashboards
+      interval: 30m
+      rules:
+        - uid: detnjyx0zfitcf
+          title: 4XX-Alert(  >3 4xx in Last 30mins)
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: code
+                exemplar: false
+                expr: ' sum(increase(http_requests_total{status=~''4.*''}[30m]))'
+                instant: true
+                interval: ""
+                intervalMs: 30000
+                legendFormat: 4XX Requests
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 3
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: status-code-dashboard
+          panelId: 7
+          noDataState: NoData
+          execErrState: Error
+          for: 30m
+          annotations:
+            __dashboardUid__: status-code-dashboard
+            __panelId__: "7"
+            description: "Alert triggers when more than 3 client errors (4XX status codes) occur within a 30-minute window. This indicates potential issues with:\n- Invalid API requests\n- Authentication failures  \n- Missing resources (404s)\n- Rate limiting (429s)\n\nInvestigate logs and recent deployments when this alert fires."
+            summary: '4XX Error Alert: >3 errors in 30min'
+          isPaused: false
+          notification_settings:
+            receiver: UF-COM-alert-email-groups
+        - uid: aetnl24lwr3swd
+          title: 5XX Alert(>0 5xx in Last 30mins)
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: code
+                exemplar: false
+                expr: ' sum(increase(http_requests_total{status=~''5.*''}[30m]))'
+                instant: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: 5XX Requests
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: status-code-dashboard
+          panelId: 8
+          noDataState: NoData
+          execErrState: Error
+          for: 30m
+          annotations:
+            __dashboardUid__: status-code-dashboard
+            __panelId__: "8"
+            description: |-
+                Alert triggers when any server errors (5XX status codes) occur within a 30-minute window. This indicates critical issues with:
+                - Application crashes or exceptions
+                - Database connection failures
+                - External service timeouts
+                - Infrastructure problems
+                - Code bugs or deployment issues
+
+                Immediate investigation required as these affect service availability.
+            summary: '5XX Error Alert: >0 errors in 30min'
+          isPaused: false
+          notification_settings:
+            receiver: UF-COM-alert-email-groups
