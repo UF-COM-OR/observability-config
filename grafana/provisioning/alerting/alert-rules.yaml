@@ -3,10 +3,10 @@ groups:
     - orgId: 1
       name: snap-report_gen-alerts
       folder: snap-report-gen-dashboards
-      interval: 30m
+      interval: 15m
       rules:
-        - uid: detnjyx0zfitcf
-          title: 4XX-Alert(  >3 4xx in Last 30mins)
+        - uid: 4xx_alert_rule
+          title: 4XX-Alert(  >3 4xx in Last 15mins)
           condition: C
           data:
             - refId: A
@@ -21,12 +21,12 @@ groups:
                     uid: PBFA97CFB590B2093
                 editorMode: code
                 exemplar: false
-                expr: ' sum(increase(http_requests_total{status=~''4.*''}[30m]))'
+                expr: 'sum(increase(http_requests_total{status=~"4.*"}[15m]))'
                 instant: true
                 interval: ""
                 intervalMs: 30000
                 legendFormat: 4XX Requests
-                maxDataPoints: 43200
+                maxDataPoints: 1
                 range: false
                 refId: A
             - refId: C
@@ -41,7 +41,7 @@ groups:
                         type: and
                       query:
                         params:
-                            - C
+                            - A
                       reducer:
                         params: []
                         type: last
@@ -51,24 +51,22 @@ groups:
                     uid: __expr__
                 expression: A
                 intervalMs: 1000
-                maxDataPoints: 43200
+                maxDataPoints: 1
                 refId: C
                 type: threshold
-          dashboardUid: status-code-dashboard
+          dashboardUid: http-status-code-dashboard
           panelId: 7
-          noDataState: NoData
+          noDataState: OK
           execErrState: Error
-          for: 30m
+          for: 0s
           annotations:
-            __dashboardUid__: status-code-dashboard
+            __dashboardUid__: http-status-code-dashboard
             __panelId__: "7"
-            description: "Alert triggers when more than 3 client errors (4XX status codes) occur within a 30-minute window. This indicates potential issues with:\n- Invalid API requests\n- Authentication failures  \n- Missing resources (404s)\n- Rate limiting (429s)\n\nInvestigate logs and recent deployments when this alert fires."
-            summary: '4XX Error Alert: >3 errors in 30min'
-          isPaused: false
-          notification_settings:
-            receiver: UF-COM-alert-email-groups
-        - uid: aetnl24lwr3swd
-          title: 5XX Alert(>0 5xx in Last 30mins)
+            description: "Alert triggers when more than 3 client errors (4XX status codes) occur within a 15-minute window."
+            summary: '4XX Error Alert: >3 errors in 15min'
+          isPaused: false   
+        - uid: 5xx_alert_rule
+          title: 5XX Alert(>0 5xx in Last 15mins)
           condition: C
           data:
             - refId: A
@@ -83,12 +81,12 @@ groups:
                     uid: PBFA97CFB590B2093
                 editorMode: code
                 exemplar: false
-                expr: ' sum(increase(http_requests_total{status=~''5.*''}[30m]))'
+                expr: 'sum(increase(http_requests_total{status=~"5.*"}[15m]))'
                 instant: true
                 interval: ""
                 intervalMs: 15000
                 legendFormat: 5XX Requests
-                maxDataPoints: 43200
+                maxDataPoints: 1
                 range: false
                 refId: A
             - refId: C
@@ -103,7 +101,7 @@ groups:
                         type: and
                       query:
                         params:
-                            - C
+                            - A
                       reducer:
                         params: []
                         type: last
@@ -113,27 +111,92 @@ groups:
                     uid: __expr__
                 expression: A
                 intervalMs: 1000
-                maxDataPoints: 43200
+                maxDataPoints: 1
                 refId: C
                 type: threshold
-          dashboardUid: status-code-dashboard
+          dashboardUid: http-status-code-dashboard
           panelId: 8
-          noDataState: NoData
+          noDataState: OK
           execErrState: Error
-          for: 30m
+          for: 0s
           annotations:
-            __dashboardUid__: status-code-dashboard
+            __dashboardUid__: http-status-code-dashboard
             __panelId__: "8"
-            description: |-
-                Alert triggers when any server errors (5XX status codes) occur within a 30-minute window. This indicates critical issues with:
-                - Application crashes or exceptions
-                - Database connection failures
-                - External service timeouts
-                - Infrastructure problems
-                - Code bugs or deployment issues
-
-                Immediate investigation required as these affect service availability.
-            summary: '5XX Error Alert: >0 errors in 30min'
+            description: "Alert triggers when any server errors (5XX status codes) occur within a 15-minute window."
+            summary: '5XX Error Alert: >0 errors in 15min'
+          isPaused: false 
+        - uid: app_health_down_alert_rule
+          title: Application Health Status (DOWN)
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 300
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                adhocFilters: []
+                datasource:
+                  type: prometheus
+                  uid: PBFA97CFB590B2093
+                editorMode: code
+                exemplar: false
+                expr: 'max_over_time(up{job="snap-report-gen"}[5m])'
+                instant: true           # Single point query
+                interval: ""
+                intervalMs: 1000        # Low value since we only need 1 data point. Since query is instant, this doesnt count
+                legendFormat: Application Health Status
+                maxDataPoints: 1        # Only need 1 data point for alerts
+                range: false            # false for instant query
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                  - evaluator:
+                      params:
+                        - 0        # Alert if max value equals 0 (down entire period)
+                      type: eq
+                    operator:
+                      type: and
+                    query:
+                      params:
+                        - A
+                    reducer:
+                      params: []
+                      type: last   # Use 'last' since we get single value from max_over_time
+                    type: query
+                datasource:
+                  type: __expr__
+                  uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 1
+                refId: C
+                type: threshold
+          dashboardUid: http-status-code-dashboard
+          panelId: 15
+          noDataState: Alerting     #Missing data = Alert fires
+          execErrState: Alerting
+          for: 0s                   # Alert immediately when condition is met
+          annotations:
+            __dashboardUid__: http-status-code-dashboard
+            __panelId__: "15"
+            description: |
+              This alert triggers when the application has been DOWN for the entire last 5 minutes.
+              The alert uses max_over_time() to check if the service was unavailable for the complete duration.
+              This alert rule is evaluated every 15 minutes.
+              The service may be **unavailable** or **not responding**.
+              Investigate the service health or check for outages.
+            summary: 'Application Health Alert: DOWN for entire 5-minute period'
           isPaused: false
-          notification_settings:
-            receiver: UF-COM-alert-email-groups
+
+#notification policies
+policies:
+  - orgId: 1
+    receiver: UF-COM-alert-email-groups
+    matchers:
+      - grafana_folder = snap-report-gen-dashboards
+    group_wait: 30s
+    #group_interval: 5m
+    repeat_interval: 1h

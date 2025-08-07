@@ -72,3 +72,15 @@ If the containers are already running, you can apply configuration changes as fo
     ```bash
     ./start_containers.sh --recreate-container
     ```
+
+## Managing Alerts
+ - Check Interval: Alerts are checked every 15 minutes.
+
+ - Trigger: The alert fires immediately when the condition is met.
+
+ - Cooldown: No repeat notifications for 1 hour (repeat_interval: 1h).
+
+ - Manual Control: Temporarily suppress notifications via the UI: Go to Alerting → Alert Rules → Select your rule → More → Silence Notification
+
+
+
