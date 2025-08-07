@@ -6,6 +6,6 @@ contactPoints:
         - uid: eetnp8ag7kf0gd
           type: email
           settings:
-            addresses: koshyreshma@ufl.edu;aditya.subramani@ufl.edu
+            addresses: $GRAFANA_CONTACT_ADDRESSES
             singleEmail: false
           disableResolveMessage: false

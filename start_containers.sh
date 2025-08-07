@@ -16,7 +16,7 @@ PROMETHEUS_CONFIG="${PROMETHEUS_CONFIG_PATH:-$(pwd)/prometheus/prometheus.yml}"
 GRAFANA_CONFIG="${GRAFANA_CONFIG_PATH:-$(pwd)/grafana/grafana.ini}"
 GRAFANA_PROVISIONING_PATH="${GRAFANA_PROVISIONING_PATH:-$(pwd)/grafana/provisioning}"
 GRAFANA_DATASOURCE_PROMETHEUS_PROVISIONING="${GRAFANA_PROVISIONING_PATH}/datasources/prometheus.yml"
-
+GRAFANA_CONTACTS_PROVISIONING="${GRAFANA_PROVISIONING_PATH}/alerting/contactpoints.yaml"
 
 if [ ! -d "$PROMETHEUS_DATA" ]; then
   echo "Creating Prometheus data directory at $PROMETHEUS_DATA..."
@@ -38,6 +38,7 @@ cp -r "$GRAFANA_PROVISIONING_PATH"/* "$TEMP_DIR/grafana/provisioning"
 envsubst < "$PROMETHEUS_CONFIG" > "$TEMP_DIR/prometheus.yml"
 envsubst < "$GRAFANA_CONFIG" > "$TEMP_DIR/grafana.ini"
 envsubst < "$GRAFANA_DATASOURCE_PROMETHEUS_PROVISIONING" > "$TEMP_DIR/grafana/provisioning/datasources/prometheus.yml"
+envsubst < "$GRAFANA_CONTACTS_PROVISIONING" > "$TEMP_DIR/grafana/provisioning/alerting/contactpoints.yaml"
 
 restart_container_with_new_config() {
   CONTAINER_NAME=$1
